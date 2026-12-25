@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rekap Consumable Hatchery APE</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --bg-page: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --col-kode-w: 92px;
+      --col-nama-w: 185px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 22px 22px;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: var(--text-main);
+      margin: 0;
+    }
+    .hidden { display: none !important; }
+
+    .app-wrapper {
+      max-width: 1280px;
+      margin: 1.25rem auto 2rem;
+      padding: 0 1.25rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border) !important;
+      border-radius: 14px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      overflow: visible;
+    }
+
+    #spotlight {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      background: radial-gradient(
+        400px circle at var(--x, -500px) var(--y, -500px),
+        rgba(37, 99, 235, 0.055),
+        transparent 65%
+      );
+    }
+    @media (hover: none) and (pointer: coarse) {
+      #spotlight { display: none; }
+    }
+
+    /* HALAMAN LOGIN RESPONSIF */
+    .login-bg {
+      min-height: 100vh;
+      min-height: 100dvh;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+      background-color: #fafafa;
+      background-image:
+        radial-gradient(circle at 12% 18%, rgba(219, 234, 254, 0.85) 0%, transparent 42%),
+        radial-gradient(circle at 88% 15%, rgba(252, 231, 243, 0.85) 0%, transparent 40%),
+        radial-gradient(circle at 85% 85%, rgba(220, 252, 231, 0.85) 0%, transparent 42%),
+        radial-gradient(circle at 15% 82%, rgba(254, 243, 199, 0.85) 0%, transparent 40%),
+        radial-gradient(circle at 50% 50%, rgba(243, 232, 255, 0.45) 0%, transparent 55%);
+      background-attachment: fixed;
+    }
+
+    .doodle-bg-svg {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0.9;
+    }
+
+    .glass-card {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 390px;
+      padding: 2rem 1.75rem;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid rgba(15, 23, 42, 0.12);
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.1);
+      color: var(--text-main);
+    }
+
+    .glass-card .form-control {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 0.65rem 0.95rem;
+    }
+    .glass-card .form-control:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+    .btn-login-glass {
+      border-radius: 10px;
+      padding: 0.68rem;
+      font-weight: 600;
+      background: var(--text-main);
+      border: none;
+      color: #fff;
+      transition: background 0.15s;
+    }
+    .btn-login-glass:hover { background: var(--primary); color: #fff; }
+
+    .top-navbar {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0.6rem 1.15rem;
+      margin-bottom: 1.25rem;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .brand-title {
+      font-weight: 800;
+      font-size: 1.06rem;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+    }
+    .nav-pills-minimal {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      list-style: none;
+      margin: 0;
+      padding: 3px;
+      background: #f1f5f9;
+      border-radius: 10px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .nav-pills-minimal::-webkit-scrollbar { display: none; }
+    .nav-pills-minimal .nav-link {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0.4rem 0.85rem;
+      border-radius: 8px;
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      text-decoration: none;
+      transition: all .15s ease;
+    }
+    .nav-pills-minimal .nav-link:hover { color: var(--text-main); }
+    .nav-pills-minimal .nav-link.active {
+      background: #ffffff;
+      color: var(--primary);
+      font-weight: 600;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+    }
+    .btn-cta-nav {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      font-weight: 600;
+      font-size: 0.83rem;
+      padding: 0.42rem 0.9rem;
+      border-radius: 9px;
+      white-space: nowrap;
+    }
+    .btn-cta-nav:hover { background: var(--primary-dark); color: #fff; }
+
+    .kpi-card {
+      cursor: pointer;
+      border-radius: 14px;
+      transition: transform .15s, border-color .15s, box-shadow .15s;
+      overflow: hidden;
+    }
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      border-color: #cbd5e1 !important;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.06);
+    }
+    .kpi-num { font-variant-numeric: tabular-nums; font-size: 1.85rem; font-weight: 700; line-height: 1.15; }
+    .kpi-pill {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+    }
+    .kpi-progress { height: 4px; background: #f1f5f9; border-radius: 999px; overflow: hidden; margin-top: 12px; }
+    .kpi-progress-bar { height: 100%; border-radius: 999px; transition: width 0.4s ease; }
+
+    .doughnut-wrap { position: relative; width: 170px; height: 170px; flex-shrink: 0; }
+    .doughnut-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .cat-bar-track { height: 8px; background: #f1f5f9; border-radius: 999px; overflow: hidden; }
+    .cat-bar-fill { height: 100%; border-radius: 999px; transition: width 0.4s ease; }
+
+    .dash-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.85rem;
+      width: 100%;
+    }
+    .dash-search-wrap {
+      flex: 1 1 220px;
+      max-width: 280px;
+      min-width: 0;
+    }
+    .dash-chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    .chip-btn {
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 0.28rem 0.75rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .chip-btn:hover { border-color: #cbd5e1; color: var(--text-main); }
+    .chip-btn.active {
+      background: #eff6ff;
+      border-color: #93c5fd;
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.22rem 0.6rem;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .status-dot { width: 6px; height: 6px; border-radius: 50%; }
+    .status-URGENT { background: #fef2f2; color: #b91c1c; }
+    .status-URGENT .status-dot { background: #dc2626; }
+    .status-ORDER { background: #fffbeb; color: #b45309; }
+    .status-ORDER .status-dot { background: #f59e0b; }
+    .status-CUKUP { background: #f0fdf4; color: #15803d; }
+    .status-CUKUP .status-dot { background: #16a34a; }
+    .status-- { background: #f1f5f9; color: #64748b; }
+    .status-- .status-dot { background: #94a3b8; }
+
+    .table-responsive {
+      -webkit-overflow-scrolling: touch;
+      width: 100%;
+    }
+    .master-scroll-box {
+      width: 100%;
+      max-width: 100%;
+      max-height: 65vh;
+      overflow-x: auto;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      position: relative;
+      border-radius: 10px;
+    }
+    .table thead th {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      font-weight: 600;
+      background: #f8fafc !important;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .table-sticky thead th { position: sticky; top: 0; z-index: 5; }
+
+    /* FREEZE KOLOM KODE & NAMA BARANG (MASTER / DATABASE) */
+    .table-master-freeze {
+      width: max-content;
+      min-width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      margin-bottom: 0;
+    }
+    .table-master-freeze th,
+    .table-master-freeze td {
+      white-space: nowrap;
+      background-color: #ffffff;
+    }
+    .table-master-freeze th:nth-child(1),
+    .table-master-freeze td:nth-child(1) {
+      position: sticky;
+      left: 0;
+      min-width: var(--col-kode-w);
+      width: var(--col-kode-w);
+      max-width: var(--col-kode-w);
+      z-index: 4;
+      background-color: #ffffff !important;
+    }
+    .table-master-freeze th:nth-child(2),
+    .table-master-freeze td:nth-child(2) {
+      position: sticky;
+      left: var(--col-kode-w);
+      min-width: var(--col-nama-w);
+      width: var(--col-nama-w);
+      max-width: var(--col-nama-w);
+      z-index: 4;
+      background-color: #ffffff !important;
+      box-shadow: 3px 0 6px -2px rgba(15, 23, 42, 0.14);
+      border-right: 1px solid var(--border);
+      white-space: normal;
+      word-break: break-word;
+    }
+    .table-master-freeze thead th {
+      position: sticky;
+      top: 0;
+      z-index: 6;
+      background-color: #f8fafc !important;
+    }
+    .table-master-freeze thead th:nth-child(1),
+    .table-master-freeze thead th:nth-child(2) {
+      z-index: 15;
+      background-color: #f8fafc !important;
+    }
+    .table-master-freeze tbody tr:hover td:nth-child(1),
+    .table-master-freeze tbody tr:hover td:nth-child(2) {
+      background-color: #f1f5f9 !important;
+    }
+
+    .reveal-row { opacity: 0; transform: translateY(10px); transition: opacity 0.3s ease, transform 0.3s ease; }
+    .reveal-row.revealed { opacity: 1; transform: translateY(0); }
+
+    .pagination-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.85rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 768px) {
+      :root {
+        --col-kode-w: 72px;
+        --col-nama-w: 125px;
+      }
+      .login-bg {
+        padding: 18px 14px;
+        align-items: center;
+      }
+      .doodle-bg-svg {
+        opacity: 0.65;
+      }
+      .glass-card {
+        max-width: 100%;
+        padding: 1.6rem 1.25rem;
+        border-radius: 18px;
+        background: rgba(255, 255, 255, 0.86);
+      }
+      .app-wrapper { margin: 0.5rem auto 1.25rem; padding: 0 0.5rem; }
+      .card-body { padding: 0.85rem; }
+      .top-navbar { padding: 0.5rem 0.7rem; border-radius: 12px; margin-bottom: 0.85rem; }
+      .nav-pills-minimal { order: 3; width: 100%; justify-content: space-between; margin-top: 6px; }
+      .nav-pills-minimal .nav-link { flex: 1; justify-content: center; padding: 0.4rem 0.25rem; font-size: 0.72rem; flex-direction: column; gap: 2px; }
+      .doughnut-wrap { width: 140px; height: 140px; }
+      .table { font-size: 0.76rem !important; }
+      .table thead th { font-size: 0.68rem; }
+      .kpi-num { font-size: 1.45rem; }
+      .dash-filter-bar { flex-direction: column; align-items: stretch; gap: 0.55rem; }
+      .dash-search-wrap { flex: none; width: 100%; max-width: 100%; }
+      .dash-chips-wrap { width: 100%; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 4px; scrollbar-width: none; }
+      .dash-chips-wrap::-webkit-scrollbar { display: none; }
+      .chip-btn { flex-shrink: 0; font-size: 0.74rem; padding: 0.25rem 0.65rem; }
+      .pagination-bar { flex-direction: column; align-items: stretch; text-align: center; }
+      .pagination-bar .d-flex { justify-content: space-between; width: 100%; }
+      .pagination-bar .btn { font-size: 0.75rem; padding: 0.25rem 0.6rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="spotlight"></div>
+
+  <!-- HALAMAN LOGIN -->
+  <div id="loginSection" class="login-bg">
+    <svg class="doodle-bg-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid meet">
+      <circle cx="180" cy="170" r="145" fill="#dbeafe" opacity="0.75"/>
+      <circle cx="1290" cy="160" r="130" fill="#fce7f3" opacity="0.75"/>
+      <circle cx="1220" cy="760" r="165" fill="#dcfce7" opacity="0.75"/>
+      <circle cx="210" cy="770" r="140" fill="#fef3c7" opacity="0.8"/>
+      <ellipse cx="760" cy="110" rx="180" ry="70" fill="#f3e8ff" opacity="0.6"/>
+      <ellipse cx="680" cy="830" rx="220" ry="65" fill="#e0f2fe" opacity="0.6"/>
+      <g fill="none" stroke="#1e293b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M-20 120 C80 40, 140 240, 240 160 C320 90, 260 -10, 170 50 C100 95, 190 260, 310 220"/>
+        <circle cx="330" cy="95" r="24"/>
+        <circle cx="330" cy="95" r="10" fill="#fef3c7"/>
+        <path d="M70 310 q20 -35 40 0 t40 0 t40 0"/>
+        <path d="M1110 70 l45 -25 l30 45 l-50 25 z"/>
+        <path d="M1175 180 C1250 110, 1340 270, 1460 190"/>
+        <circle cx="1285" cy="90" r="16" fill="#fff"/>
+        <path d="M1340 260 l10 22 l24 4 l-18 17 l4 24 l-20 -11 l-20 11 l4 -24 l-18 -17 l24 -4 z" fill="#fce7f3"/>
+        <rect x="65" y="420" width="90" height="90" rx="22" transform="rotate(-14 110 465)"/>
+        <line x1="90" y1="435" x2="135" y2="495"/>
+        <line x1="125" y1="425" x2="80" y2="485"/>
+        <path d="M210 380 C240 340, 270 420, 300 380 C330 340, 360 420, 390 380"/>
+        <path d="M1080 390 C1140 330, 1210 480, 1290 410 C1350 355, 1390 450, 1460 420"/>
+        <rect x="1250" y="470" width="76" height="76" rx="18" transform="rotate(18 1288 508)" fill="#f3e8ff"/>
+        <path d="M1140 530 q18 -30 36 0 t36 0"/>
+        <path d="M-10 680 C90 610, 150 820, 280 730 C350 680, 380 790, 440 760"/>
+        <circle cx="135" cy="700" r="32" fill="#fff"/>
+        <circle cx="135" cy="700" r="14" fill="#dbeafe"/>
+        <path d="M310 620 l16 -28 l16 28 z" fill="#fef3c7"/>
+        <path d="M40 810 l55 -25 m-45 45 l55 -25"/>
+        <path d="M1020 790 C1110 700, 1180 860, 1310 740 C1370 685, 1400 760, 1460 720"/>
+        <circle cx="1150" cy="710" r="22" fill="#dcfce7"/>
+        <path d="M1260 660 c20 -40 60 -40 80 0 c20 40 -20 80 -60 60 c-25 -12 -35 -35 -20 -60 z"/>
+        <path d="M980 650 q15 -25 30 0 t30 0"/>
+      </g>
+    </svg>
+
+    <div class="glass-card">
+      <div class="text-center mb-4">
+        <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-2"
+             style="width: 52px; height: 52px; background: #eff6ff; color: var(--primary); border: 1.5px solid #bfdbfe;">
+          <i class="bi bi-box-seam fs-4"></i>
+        </div>
+        <h4 class="fw-bold mb-1">Rekap Stock Consumable</h4>
+        <p class="small text-muted mb-0">Sistem Manajemen Stok Barang</p>
+      </div>
+
+      <form onsubmit="handleLogin(event)">
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Username</label>
+          <input type="text" id="loginUser" class="form-control" placeholder="Masukkan username" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Password</label>
+          <input type="password" id="loginPass" class="form-control" placeholder="Masukkan password" required>
+        </div>
+        <button type="submit" id="btnLogin" class="btn btn-login-glass w-100 mt-1">
+          <i class="bi bi-box-arrow-in-right me-1"></i> Login
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- APLIKASI UTAMA -->
+  <div id="appSection" class="hidden">
+    <div class="app-wrapper">
+      <header class="top-navbar d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div class="brand-title">
+          <span class="brand-icon"><i class="bi bi-box-seam-fill"></i></span>
+          <span>Stock Consumable</span>
+        </div>
+
+        <ul class="nav-pills-minimal">
+          <li class="admin-only">
+            <a class="nav-link active" id="navDashboard" onclick="showTab('dashboard', this)">
+              <i class="bi bi-grid-1x2"></i><span>Dashboard</span>
+            </a>
+          </li>
+          <li class="admin-only">
+            <a class="nav-link" id="navMaster" onclick="showTab('master', this)">
+              <i class="bi bi-database"></i><span>Database</span>
+            </a>
+          </li>
+          <li>
+            <a class="nav-link" id="navIn" onclick="showTab('in', this)">
+              <i class="bi bi-box-arrow-in-down"></i><span>Barang Masuk</span>
+            </a>
+          </li>
+          <li>
+            <a class="nav-link" id="navOut" onclick="showTab('out', this)">
+              <i class="bi bi-box-arrow-up"></i><span>Barang Keluar</span>
+            </a>
+          </li>
+        </ul>
+
+        <div class="d-flex align-items-center gap-2">
+          <button id="btnTambahBarang" class="btn btn-cta-nav admin-only hidden" data-bs-toggle="modal" data-bs-target="#modalMaster">
+            <i class="bi bi-plus-lg me-1"></i><span class="d-none d-sm-inline">Tambah Barang</span>
+          </button>
+          <button class="btn btn-cta-nav user-only hidden" onclick="showTab('in', document.getElementById('navIn'))">
+            <i class="bi bi-plus-lg me-1"></i><span class="d-none d-sm-inline">Input IN</span>
+          </button>
+          <span class="badge rounded-pill bg-light text-dark border px-2 py-2 small d-none d-lg-inline-block" id="userInfo">-</span>
+          <button class="btn btn-outline-secondary btn-sm rounded-3 px-2 py-1" onclick="confirmLogout()" title="Logout">
+            <i class="bi bi-power text-danger"></i>
+          </button>
+        </div>
+      </header>
+
+      <main>
+        <!-- TAB DASHBOARD (ADMIN) -->
+        <div id="tab-dashboard" class="tab-content admin-only">
+          <div class="d-flex justify-content-between align-items-end mb-3 gap-2">
+            <div>
+              <h4 class="fw-bold mb-0">Dashboard Ringkasan Stok</h4>
+              <div class="small text-muted">Ringkasan status persediaan barang &amp; kategori stok</div>
+            </div>
+            <button class="btn btn-outline-secondary btn-sm bg-white flex-shrink-0" onclick="loadData()">
+              <i class="bi bi-arrow-clockwise me-1"></i>Refresh
+            </button>
+          </div>
+
+          <div class="row g-2 g-md-3 mb-3">
+            <div class="col-6 col-md-3">
+              <div class="card kpi-card h-100" onclick="filterDashboardTable('ALL')">
+                <div class="card-body py-3">
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="small text-muted fw-semibold">Total Item</span>
+                    <span class="kpi-pill" style="background:#eff6ff;color:#2563eb;">100%</span>
+                  </div>
+                  <div class="kpi-num text-dark" id="kpiTotal">0</div>
+                  <div class="small text-muted">Barang terdaftar</div>
+                  <div class="kpi-progress"><div class="kpi-progress-bar" style="width:100%;background:#2563eb;"></div></div>
+                </div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="card kpi-card h-100" onclick="filterDashboardTable('URGENT')">
+                <div class="card-body py-3">
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="small text-muted fw-semibold">URGENT</span>
+                    <span class="kpi-pill" id="kpiUrgentPct" style="background:#fef2f2;color:#dc2626;">0%</span>
+                  </div>
+                  <div class="kpi-num" style="color:#dc2626;" id="kpiUrgent">0</div>
+                  <div class="small text-muted">Stok habis / reorder</div>
+                  <div class="kpi-progress"><div class="kpi-progress-bar" id="barUrgent" style="width:0%;background:#dc2626;"></div></div>
+                </div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="card kpi-card h-100" onclick="filterDashboardTable('ORDER')">
+                <div class="card-body py-3">
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="small text-muted fw-semibold">ORDER</span>
+                    <span class="kpi-pill" id="kpiOrderPct" style="background:#fffbeb;color:#d97706;">0%</span>
+                  </div>
+                  <div class="kpi-num" style="color:#d97706;" id="kpiOrder">0</div>
+                  <div class="small text-muted">Perlu pesan</div>
+                  <div class="kpi-progress"><div class="kpi-progress-bar" id="barOrder" style="width:0%;background:#f59e0b;"></div></div>
+                </div>
+              </div>
+            </div>
+            <div class="col-6 col-md-3">
+              <div class="card kpi-card h-100" onclick="filterDashboardTable('CUKUP')">
+                <div class="card-body py-3">
+                  <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="small text-muted fw-semibold">CUKUP</span>
+                    <span class="kpi-pill" id="kpiCukupPct" style="background:#f0fdf4;color:#16a34a;">0%</span>
+                  </div>
+                  <div class="kpi-num" style="color:#16a34a;" id="kpiCukup">0</div>
+                  <div class="small text-muted">Stok cukup</div>
+                  <div class="kpi-progress"><div class="kpi-progress-bar" id="barCukup" style="width:0%;background:#16a34a;"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-md-5">
+              <div class="card h-100">
+                <div class="card-body">
+                  <h6 class="fw-bold mb-3">Distribusi Status Stok</h6>
+                  <div class="d-flex align-items-center gap-4 flex-wrap justify-content-center">
+                    <div class="doughnut-wrap">
+                      <canvas id="chartStatus"></canvas>
+                      <div class="doughnut-center">
+                        <span class="fw-bold fs-3" id="donutTotalNum">0</span>
+                        <span class="small text-muted">Total Item</span>
+                      </div>
+                    </div>
+                    <div class="flex-grow-1 small" id="donutLegend" style="min-width:140px;"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-7">
+              <div class="card h-100">
+                <div class="card-body">
+                  <h6 class="fw-bold mb-3">Jumlah Item per Kategori</h6>
+                  <div id="categoryBarsContainer" class="d-flex flex-column gap-3"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-body">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h6 class="fw-bold mb-0">Daftar Barang — <span id="dashFilterLabel" class="text-primary">Perlu Perhatian</span></h6>
+                <button class="btn btn-sm btn-link text-decoration-none p-0" onclick="filterDashboardTable('ALL')">Tampilkan Semua</button>
+              </div>
+              <div class="dash-filter-bar">
+                <div class="dash-search-wrap">
+                  <div class="input-group input-group-sm">
+                    <span class="input-group-text bg-white border-end-0"><i class="bi bi-search text-muted"></i></span>
+                    <input type="text" id="dashSearch" class="form-control border-start-0" placeholder="Cari barang..." oninput="onDashSearch()">
+                  </div>
+                </div>
+                <div class="dash-chips-wrap" id="dashCategoryChips"></div>
+              </div>
+              <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle mb-0 small">
+                  <thead>
+                    <tr>
+                      <th>Nama Barang</th>
+                      <th>Spesifikasi</th>
+                      <th class="text-end">Min</th>
+                      <th class="text-end">Akhir</th>
+                      <th>UOM</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbodyDashboard"></tbody>
+                </table>
+              </div>
+              <div id="dashPagination" class="pagination-bar"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB MASTER (ADMIN) -->
+        <div id="tab-master" class="tab-content admin-only hidden">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="fw-bold mb-0">Database</h4>
+            <span class="badge bg-white text-dark border px-3 py-2 small" id="masterCount">0 Item</span>
+          </div>
+          <div class="card">
+            <div class="card-body p-2 p-md-3">
+              <div class="master-scroll-box" id="masterScrollBox">
+                <table class="table table-hover align-middle mb-0 small table-sticky table-master-freeze">
+                  <thead>
+                    <tr>
+                      <th>Kode</th><th>Nama Barang</th><th>Spesifikasi</th><th>Kategori</th><th>UOM</th>
+                      <th class="text-end">Min</th><th class="text-end">Awal</th>
+                      <th class="text-end">IN</th><th class="text-end">OUT</th>
+                      <th class="text-end">Stok Akhir</th><th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbodyMaster"></tbody>
+                </table>
+              </div>
+              <div id="masterPagination" class="pagination-bar"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB BARANG MASUK -->
+        <div id="tab-in" class="tab-content hidden">
+          <h4 class="fw-bold mb-3">Input Barang Masuk</h4>
+          <div class="card mb-3">
+            <div class="card-body">
+              <form onsubmit="submitIn(event)" class="row g-2 align-items-end">
+                <div class="col-6 col-md-2"><label class="form-label small fw-semibold">Tanggal</label><input type="date" id="inTanggal" class="form-control form-control-sm" required></div>
+                <div class="col-6 col-md-3">
+                  <label class="form-label small fw-semibold">Pilih Barang</label>
+                  <input type="text" id="inKode" list="masterDatalist" class="form-control form-control-sm"
+                         placeholder="Ketik kode / nama barang..." autocomplete="off"
+                         oninput="fillItemInfo('in')" onchange="fillItemInfo('in')" required>
+                </div>
+                <div class="col-6 col-md-2"><label class="form-label small fw-semibold">Spesifikasi</label><input type="text" id="inSpek" class="form-control form-control-sm bg-light" readonly></div>
+                <div class="col-3 col-md-1"><label class="form-label small fw-semibold">Qty</label><input type="number" id="inQty" class="form-control form-control-sm" min="1" required></div>
+                <div class="col-3 col-md-1"><label class="form-label small fw-semibold">UOM</label><input type="text" id="inUom" class="form-control form-control-sm bg-light" readonly></div>
+                <div class="col-8 col-md-2"><label class="form-label small fw-semibold">Keterangan / Supplier</label><input type="text" id="inKet" class="form-control form-control-sm" required></div>
+                <div class="col-4 col-md-1"><button type="submit" class="btn btn-success btn-sm w-100 fw-semibold"><i class="bi bi-check-lg"></i> Simpan</button></div>
+              </form>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-body">
+              <h6 class="fw-bold mb-2">Riwayat Barang Masuk</h6>
+              <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle small mb-0">
+                  <thead>
+                    <tr>
+                      <th>Tanggal</th><th>Kode</th><th>Nama</th><th>Spesifikasi</th>
+                      <th class="text-end">Qty</th><th>UOM</th><th>Keterangan</th><th>Input By</th><th class="text-center">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbodyIn"></tbody>
+                </table>
+              </div>
+              <div id="inPagination" class="pagination-bar"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB BARANG KELUAR -->
+        <div id="tab-out" class="tab-content hidden">
+          <h4 class="fw-bold mb-3">Output Barang Keluar</h4>
+          <div class="card mb-3">
+            <div class="card-body">
+              <form onsubmit="submitOut(event)" class="row g-2 align-items-end">
+                <div class="col-6 col-md-2"><label class="form-label small fw-semibold">Tanggal</label><input type="date" id="outTanggal" class="form-control form-control-sm" required></div>
+                <div class="col-6 col-md-3">
+                  <label class="form-label small fw-semibold">Pilih Barang</label>
+                  <input type="text" id="outKode" list="masterDatalist" class="form-control form-control-sm"
+                         placeholder="Ketik kode / nama barang..." autocomplete="off"
+                         oninput="fillItemInfo('out')" onchange="fillItemInfo('out')" required>
+                </div>
+                <div class="col-6 col-md-2"><label class="form-label small fw-semibold">Spesifikasi</label><input type="text" id="outSpek" class="form-control form-control-sm bg-light" readonly></div>
+                <div class="col-3 col-md-1"><label class="form-label small fw-semibold">Qty</label><input type="number" id="outQty" class="form-control form-control-sm" min="1" required></div>
+                <div class="col-3 col-md-1"><label class="form-label small fw-semibold">UOM</label><input type="text" id="outUom" class="form-control form-control-sm bg-light" readonly></div>
+                <div class="col-8 col-md-2"><label class="form-label small fw-semibold">Penerima / Keterangan</label><input type="text" id="outKet" class="form-control form-control-sm" required></div>
+                <div class="col-4 col-md-1"><button type="submit" class="btn btn-danger btn-sm w-100 fw-semibold"><i class="bi bi-check-lg"></i> Simpan</button></div>
+              </form>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-body">
+              <h6 class="fw-bold mb-2">Riwayat Barang Keluar</h6>
+              <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle small mb-0">
+                  <thead>
+                    <tr>
+                      <th>Tanggal</th><th>Kode</th><th>Nama</th><th>Spesifikasi</th>
+                      <th class="text-end">Qty</th><th>UOM</th><th>Keterangan</th><th>Input By</th><th class="text-center">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tbodyOut"></tbody>
+                </table>
+              </div>
+              <div id="outPagination" class="pagination-bar"></div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL TAMBAH MASTER -->
+  <div class="modal fade" id="modalMaster" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content rounded-4 border-0 shadow">
+        <form onsubmit="submitMaster(event)">
+          <div class="modal-header border-bottom-0 pb-0">
+            <h6 class="modal-title fw-bold">Tambah Barang Baru</h6>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body row g-2">
+            <div class="col-6">
+              <label class="form-label small fw-semibold">Prefix Kode</label>
+              <select id="mPrefix" class="form-select form-select-sm" onchange="updateKodePreview()" required>
+                <option value="ATK">ATK</option><option value="BIO">BIO</option><option value="CONS">CONS</option>
+              </select>
+            </div>
+            <div class="col-6"><label class="form-label small fw-semibold">Kode Otomatis</label><input type="text" id="mKode" class="form-control form-control-sm bg-light fw-bold" readonly></div>
+            <div class="col-12"><label class="form-label small fw-semibold">Kategori</label><input type="text" id="mKategori" class="form-control form-control-sm" placeholder="Contoh: ATK / BIOSCURITY / CONSUMABLE" required></div>
+            <div class="col-12"><label class="form-label small fw-semibold">Nama Barang</label><input type="text" id="mNama" class="form-control form-control-sm" required></div>
+            <div class="col-12"><label class="form-label small fw-semibold">Spesifikasi</label><input type="text" id="mSpek" class="form-control form-control-sm" placeholder="Contoh: Standar / 12V / Merk X"></div>
+            <div class="col-4"><label class="form-label small fw-semibold">UOM</label><select id="mUom" class="form-select form-select-sm" required><option value="">-- Pilih --</option></select></div>
+            <div class="col-4"><label class="form-label small fw-semibold">Stok Min</label><input type="number" id="mMin" class="form-control form-control-sm" value="0" required></div>
+            <div class="col-4"><label class="form-label small fw-semibold">Stok Awal</label><input type="number" id="mAwal" class="form-control form-control-sm" value="0" required></div>
+          </div>
+          <div class="modal-footer border-top-0 pt-0">
+            <button type="submit" class="btn btn-primary btn-sm px-4 rounded-3">Simpan ke Master</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL EDIT TRANSAKSI -->
+  <div class="modal fade" id="modalEditTrx" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content rounded-4 border-0 shadow">
+        <form onsubmit="submitEditTrx(event)">
+          <div class="modal-header border-bottom-0 pb-0">
+            <h6 class="modal-title fw-bold" id="editTrxTitle">Edit Transaksi</h6>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body row g-2">
+            <input type="hidden" id="editType"><input type="hidden" id="editId">
+            <div class="col-5"><label class="form-label small fw-semibold">Tanggal</label><input type="date" id="editTanggal" class="form-control form-control-sm" required></div>
+            <div class="col-7">
+              <label class="form-label small fw-semibold">Barang</label>
+              <input type="text" id="editKode" list="masterDatalist" class="form-control form-control-sm"
+                     placeholder="Ketik kode / nama barang..." autocomplete="off"
+                     oninput="fillEditItemInfo()" onchange="fillEditItemInfo()" required>
+            </div>
+            <div class="col-6"><label class="form-label small fw-semibold">Spesifikasi</label><input type="text" id="editSpek" class="form-control form-control-sm bg-light" readonly></div>
+            <div class="col-3"><label class="form-label small fw-semibold">Qty</label><input type="number" id="editQty" class="form-control form-control-sm" min="1" required></div>
+            <div class="col-3"><label class="form-label small fw-semibold">UOM</label><input type="text" id="editUom" class="form-control form-control-sm bg-light" readonly></div>
+            <div class="col-12"><label class="form-label small fw-semibold">Keterangan / Penerima</label><input type="text" id="editKet" class="form-control form-control-sm" required></div>
+          </div>
+          <div class="modal-footer border-top-0 pt-0">
+            <button type="button" class="btn btn-light btn-sm rounded-3" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-primary btn-sm px-4 rounded-3">Simpan Perubahan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- DATALIST SARAN BARANG -->
+  <datalist id="masterDatalist"></datalist>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // GANTI DENGAN URL WEB APP APPS SCRIPT ANDA (.../exec)
+    const API_URL = 'https://script.google.com/macros/s/GANTI_DENGAN_ID_DEPLOYMENT_ANDA/exec';
+
+    const PAGE_SIZE = 20;
+    const DASH_PAGE_SIZE = 10;
+    let currentUser = null, masterList = [], listIn = [], listOut = [];
+    let statusChartInstance = null, revealObserver = null;
+    let currentDashFilter = 'ATTENTION', currentCatFilter = 'ALL';
+    let pageDash = 1, pageMaster = 1, pageIn = 1, pageOut = 1;
+
+    async function apiGet(params) {
+      const url = `${API_URL}?${new URLSearchParams(params).toString()}`;
+      const res = await fetch(url);
+      return await res.json();
+    }
+
+    async function apiPost(payload) {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    }
+
+    document.addEventListener('mousemove', e => {
+      const s = document.getElementById('spotlight');
+      if (s) { s.style.setProperty('--x', e.clientX + 'px'); s.style.setProperty('--y', e.clientY + 'px'); }
+    });
+
+    function statusBadge(st) {
+      const s = String(st || '-').trim().toUpperCase();
+      if (s === 'URGENT' || s === 'ORDER' || s === 'CUKUP') {
+        return `<span class="status-pill status-${s}"><span class="status-dot"></span>${s}</span>`;
+      }
+      return `<span class="status-pill status--"><span class="status-dot"></span>-</span>`;
+    }
+
+    function renderPaginationControls(containerId, totalItems, currentPage, onPageFnName, pageSize = PAGE_SIZE) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      if (totalItems === 0) {
+        el.innerHTML = '';
+        return;
+      }
+      const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+      const start = (currentPage - 1) * pageSize + 1;
+      const end = Math.min(totalItems, currentPage * pageSize);
+      el.innerHTML = `
+        <div class="small text-muted">Menampilkan <strong>${start}–${end}</strong> dari <strong>${totalItems}</strong> item</div>
+        <div class="d-flex align-items-center gap-2">
+          <button type="button" class="btn btn-sm btn-outline-secondary" ${currentPage <= 1 ? 'disabled' : ''} onclick="${onPageFnName}(${currentPage - 1})">
+            <i class="bi bi-chevron-left"></i> Sebelumnya
+          </button>
+          <span class="small fw-semibold text-nowrap">Hal ${currentPage} / ${totalPages}</span>
+          <button type="button" class="btn btn-sm btn-outline-secondary" ${currentPage >= totalPages ? 'disabled' : ''} onclick="${onPageFnName}(${currentPage + 1})">
+            Selanjutnya <i class="bi bi-chevron-right"></i>
+          </button>
+        </div>
+      `;
+    }
+
+    function initScrollReveal() {
+      const root = document.getElementById('masterScrollBox');
+      if (!root) return;
+      if (revealObserver) revealObserver.disconnect();
+      revealObserver = new IntersectionObserver(entries => {
+        entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('revealed'); revealObserver.unobserve(en.target); } });
+      }, { root, threshold: 0.05 });
+      document.querySelectorAll('#tbodyMaster .reveal-row').forEach(el => revealObserver.observe(el));
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnLogin');
+      btn.disabled = true; btn.innerText = 'Memeriksa...';
+      try {
+        const res = await apiPost({
+          action: 'login',
+          username: document.getElementById('loginUser').value,
+          password: document.getElementById('loginPass').value
+        });
+        if (res.success) {
+          currentUser = res.user;
+          document.getElementById('loginSection').classList.add('hidden');
+          document.getElementById('appSection').classList.remove('hidden');
+          document.getElementById('userInfo').innerText = `${currentUser.nama} (${currentUser.role.toUpperCase()})`;
+          const today = new Date().toISOString().split('T')[0];
+          document.getElementById('inTanggal').value = today;
+          document.getElementById('outTanggal').value = today;
+          const isAdmin = currentUser.role === 'admin';
+          document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('hidden', !isAdmin));
+          document.querySelectorAll('.user-only').forEach(el => el.classList.toggle('hidden', isAdmin));
+          showTab(isAdmin ? 'dashboard' : 'in', document.getElementById(isAdmin ? 'navDashboard' : 'navIn'));
+          await loadData();
+        } else {
+          Swal.fire({ icon: 'error', title: 'Login Gagal', text: res.message, confirmButtonColor: '#2563eb' });
+        }
+      } catch (err) {
+        Swal.fire({ icon: 'error', title: 'Koneksi Gagal', text: 'Pastikan API_URL benar dan backend sudah di-deploy dengan akses Anyone.' });
+      } finally {
+        btn.disabled = false; btn.innerHTML = '<i class="bi bi-box-arrow-in-right me-1"></i> Login';
+      }
+    }
+
+    function confirmLogout() {
+      Swal.fire({
+        title: 'Keluar dari Aplikasi?', text: 'Anda harus login kembali untuk mengakses data.', icon: 'question',
+        showCancelButton: true, confirmButtonColor: '#dc2626', cancelButtonColor: '#64748b', confirmButtonText: 'Ya, Logout', cancelButtonText: 'Batal'
+      }).then(r => {
+        if (r.isConfirmed) {
+          currentUser = null;
+          document.getElementById('appSection').classList.add('hidden');
+          document.getElementById('loginSection').classList.remove('hidden');
+          document.getElementById('loginPass').value = '';
+        }
+      });
+    }
+
+    function showTab(tabName, el) {
+      document.querySelectorAll('.tab-content').forEach(t => t.classList.add('hidden'));
+      document.getElementById('tab-' + tabName).classList.remove('hidden');
+      document.querySelectorAll('.nav-pills-minimal .nav-link').forEach(n => n.classList.remove('active'));
+      if (el) el.classList.add('active');
+      const btnTambah = document.getElementById('btnTambahBarang');
+      if (btnTambah) btnTambah.classList.toggle('hidden', !(tabName === 'master' && currentUser && currentUser.role === 'admin'));
+      if (tabName === 'master') setTimeout(initScrollReveal, 60);
+    }
+
+    async function loadData() {
+      try {
+        const data = await apiGet({ action: 'init' });
+        if (!data.success && data.message) {
+          Swal.fire({ icon: 'error', title: 'Gagal Memuat Data', text: data.message });
+          return;
+        }
+        masterList = data.master || [];
+        listIn = data.dataIn || [];
+        listOut = data.dataOut || [];
+        if (currentUser && currentUser.role === 'admin') renderDashboard(masterList);
+        renderMaster(masterList);
+        renderDropdowns(masterList);
+        const uomEl = document.getElementById('mUom');
+        if (uomEl) uomEl.innerHTML = '<option value="">-- Pilih UOM --</option>' + (data.uomList || []).map(u => `<option value="${u}">${u}</option>`).join('');
+        renderHistory('tbodyIn', listIn, 'in');
+        renderHistory('tbodyOut', listOut, 'out');
+      } catch (err) {
+        Swal.fire({ icon: 'error', title: 'Koneksi Gagal', text: err.message });
+      }
+    }
+
+    function renderDashboard(rows) {
+      const total = rows.length || 0;
+      let urgent = 0, order = 0, cukup = 0, nonUrgent = 0; const katMap = {};
+      rows.forEach(r => {
+        const st = String(r[10] || '-').toUpperCase();
+        if (st === 'URGENT') urgent++;
+        else if (st === 'ORDER') order++;
+        else if (st === 'CUKUP') cukup++;
+        else nonUrgent++;
+        const k = String(r[3] || 'Lainnya').trim(); katMap[k] = (katMap[k] || 0) + 1;
+      });
+      const pct = n => total ? Math.round((n / total) * 100) : 0;
+
+      document.getElementById('kpiTotal').innerText = total;
+      document.getElementById('kpiUrgent').innerText = urgent;
+      document.getElementById('kpiOrder').innerText = order;
+      document.getElementById('kpiCukup').innerText = cukup;
+      document.getElementById('kpiUrgentPct').innerText = pct(urgent) + '%';
+      document.getElementById('kpiOrderPct').innerText = pct(order) + '%';
+      document.getElementById('kpiCukupPct').innerText = pct(cukup) + '%';
+      document.getElementById('barUrgent').style.width = pct(urgent) + '%';
+      document.getElementById('barOrder').style.width = pct(order) + '%';
+      document.getElementById('barCukup').style.width = pct(cukup) + '%';
+
+      document.getElementById('donutTotalNum').innerText = total;
+      if (statusChartInstance) statusChartInstance.destroy();
+      statusChartInstance = new Chart(document.getElementById('chartStatus').getContext('2d'), {
+        type: 'doughnut',
+        data: {
+          labels: ['URGENT', 'ORDER', 'CUKUP', 'Non-Urgent (-)'],
+          datasets: [{ data: [urgent, order, cukup, nonUrgent], backgroundColor: ['#f43f5e', '#f59e0b', '#10b981', '#cbd5e1'], borderWidth: 0, borderRadius: 4 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '76%', plugins: { legend: { display: false } } }
+      });
+
+      document.getElementById('donutLegend').innerHTML = [
+        { label: 'URGENT', count: urgent, color: '#f43f5e' },
+        { label: 'ORDER', count: order, color: '#f59e0b' },
+        { label: 'CUKUP', count: cukup, color: '#10b981' },
+        { label: 'Non-Urgent (-)', count: nonUrgent, color: '#94a3b8' }
+      ].map(item => `
+        <div class="d-flex justify-content-between align-items-center py-1">
+          <span class="d-flex align-items-center gap-2"><span style="width:8px;height:8px;border-radius:50%;background:${item.color};display:inline-block;"></span>${item.label}</span>
+          <span><strong>${item.count}</strong> <span class="text-muted ms-1">${pct(item.count)}%</span></span>
+        </div>`).join('');
+
+      const sortedCats = Object.entries(katMap).sort((a, b) => b[1] - a[1]);
+      const maxVal = sortedCats.length ? sortedCats[0][1] : 1;
+      const barColors = ['#4f46e5', '#64748b', '#818cf8', '#0ea5e9', '#10b981'];
+      document.getElementById('categoryBarsContainer').innerHTML = sortedCats.map(([name, count], idx) => `
+        <div>
+          <div class="d-flex justify-content-between align-items-center small mb-1">
+            <span class="fw-semibold text-dark">${name}</span>
+            <span class="badge rounded-2 px-2 py-1" style="background:${barColors[idx % barColors.length]};color:#fff;">${count} item</span>
+          </div>
+          <div class="cat-bar-track">
+            <div class="cat-bar-fill" style="width:${(count / maxVal) * 100}%;background:${barColors[idx % barColors.length]};"></div>
+          </div>
+        </div>`).join('') || '<div class="text-muted small">Belum ada kategori.</div>';
+
+      const chips = [['ALL', `Semua (${total})`], ...sortedCats.map(([k, v]) => [k, `${k} (${v})`])];
+      document.getElementById('dashCategoryChips').innerHTML = chips.map(([val, lbl]) => `
+        <button type="button" class="chip-btn ${currentCatFilter === val ? 'active' : ''}" onclick="setCatFilter('${val.replace(/'/g, "\\'")}')">${lbl}</button>`).join('');
+
+      renderDashboardTable();
+    }
+
+    function setCatFilter(cat) {
+      currentCatFilter = cat;
+      pageDash = 1;
+      document.querySelectorAll('#dashCategoryChips .chip-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.innerText.startsWith(cat === 'ALL' ? 'Semua' : cat + ' ('));
+      });
+      renderDashboardTable();
+    }
+
+    function filterDashboardTable(mode) {
+      currentDashFilter = mode;
+      pageDash = 1;
+      renderDashboardTable();
+    }
+
+    function onDashSearch() {
+      pageDash = 1;
+      renderDashboardTable();
+    }
+
+    function goDashPage(p) {
+      pageDash = p;
+      renderDashboardTable();
+    }
+
+    function renderDashboardTable() {
+      let filtered = masterList;
+      let label = 'Semua Barang';
+      if (currentDashFilter === 'ATTENTION') {
+        filtered = filtered.filter(r => r[10] === 'URGENT' || r[10] === 'ORDER');
+        label = 'Perlu Perhatian (URGENT & ORDER)';
+      } else if (['URGENT', 'ORDER', 'CUKUP'].includes(currentDashFilter)) {
+        filtered = filtered.filter(r => String(r[10]).toUpperCase() === currentDashFilter);
+        label = `Status: ${currentDashFilter}`;
+      }
+      if (currentCatFilter !== 'ALL') {
+        filtered = filtered.filter(r => String(r[3] || 'Lainnya').trim() === currentCatFilter);
+      }
+      const q = (document.getElementById('dashSearch')?.value || '').toLowerCase().trim();
+      if (q) {
+        filtered = filtered.filter(r => `${r[0]} ${r[1]} ${r[2]} ${r[3]}`.toLowerCase().includes(q));
+      }
+
+      const totalPages = Math.max(1, Math.ceil(filtered.length / DASH_PAGE_SIZE));
+      if (pageDash > totalPages) pageDash = totalPages;
+      if (pageDash < 1) pageDash = 1;
+      const paged = filtered.slice((pageDash - 1) * DASH_PAGE_SIZE, pageDash * DASH_PAGE_SIZE);
+
+      document.getElementById('dashFilterLabel').innerText = `${label} (${filtered.length})`;
+      document.getElementById('tbodyDashboard').innerHTML = paged.length ? paged.map(r => `
+        <tr>
+          <td>${r[1]}</td>
+          <td>${r[2]}</td>
+          <td class="text-end">${r[5]}</td>
+          <td class="text-end fw-bold">${r[9]}</td>
+          <td>${r[4]}</td>
+          <td>${statusBadge(r[10])}</td>
+        </tr>`).join('')
+        : '<tr><td colspan="6" class="text-center text-muted py-3">Tidak ada barang yang cocok.</td></tr>';
+
+      renderPaginationControls('dashPagination', filtered.length, pageDash, 'goDashPage', DASH_PAGE_SIZE);
+    }
+
+    function goMasterPage(p) {
+      pageMaster = p;
+      renderMaster(masterList);
+      const box = document.getElementById('masterScrollBox');
+      if (box) box.scrollTop = 0;
+    }
+
+    function renderMaster(rows) {
+      const totalPages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+      if (pageMaster > totalPages) pageMaster = totalPages;
+      if (pageMaster < 1) pageMaster = 1;
+      const paged = rows.slice((pageMaster - 1) * PAGE_SIZE, pageMaster * PAGE_SIZE);
+
+      document.getElementById('masterCount').innerText = `${rows.length} Item`;
+      document.getElementById('tbodyMaster').innerHTML = paged.length ? paged.map(r => `
+        <tr class="reveal-row"><td class="fw-semibold">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td>
+        <td class="text-end">${r[5]}</td><td class="text-end">${r[6]}</td>
+        <td class="text-end text-success">${r[7]}</td><td class="text-end text-danger">${r[8]}</td>
+        <td class="text-end fw-bold">${r[9]}</td><td>${statusBadge(r[10])}</td></tr>`).join('')
+        : '<tr><td colspan="11" class="text-center text-muted py-3">Belum ada data barang.</td></tr>';
+
+      renderPaginationControls('masterPagination', rows.length, pageMaster, 'goMasterPage');
+      initScrollReveal();
+    }
+
+    function findItemFromInput(val) {
+      const raw = String(val || '').trim();
+      if (!raw) return null;
+      const kodePart = raw.split(' - ')[0].trim().toUpperCase();
+      return masterList.find(r =>
+        String(r[0]).trim().toUpperCase() === kodePart ||
+        `${r[0]} - ${r[1]}`.toLowerCase() === raw.toLowerCase() ||
+        String(r[1]).trim().toLowerCase() === raw.toLowerCase()
+      ) || null;
+    }
+
+    function renderDropdowns(rows) {
+      const dl = document.getElementById('masterDatalist');
+      if (!dl) return;
+      dl.innerHTML = rows.map(r =>
+        `<option value="${r[0]} - ${r[1]}">Stok: ${r[9]} ${r[4]}</option>`
+      ).join('');
+    }
+
+    function fillItemInfo(type) {
+      const item = findItemFromInput(document.getElementById(type + 'Kode').value);
+      document.getElementById(type + 'Spek').value = item ? item[2] : '';
+      document.getElementById(type + 'Uom').value = item ? item[4] : '';
+    }
+
+    function fillEditItemInfo() {
+      const item = findItemFromInput(document.getElementById('editKode').value);
+      document.getElementById('editSpek').value = item ? item[2] : '';
+      document.getElementById('editUom').value = item ? item[4] : '';
+    }
+
+    function goInPage(p) {
+      pageIn = p;
+      renderHistory('tbodyIn', listIn, 'in');
+    }
+
+    function goOutPage(p) {
+      pageOut = p;
+      renderHistory('tbodyOut', listOut, 'out');
+    }
+
+    function renderHistory(targetId, rows, type) {
+      const isIn = type === 'in';
+      let currentPage = isIn ? pageIn : pageOut;
+      const totalPages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+      if (currentPage > totalPages) currentPage = totalPages;
+      if (currentPage < 1) currentPage = 1;
+      if (isIn) pageIn = currentPage; else pageOut = currentPage;
+
+      const paged = rows.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+      document.getElementById(targetId).innerHTML = paged.length ? paged.map(r => `
+        <tr><td class="text-nowrap">${r[1]}</td><td class="fw-semibold text-nowrap">${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td>
+        <td class="text-end fw-semibold">${r[5]}</td><td>${r[6]}</td><td>${r[7]}</td><td>${r[8]}</td>
+        <td class="text-center text-nowrap">
+          <button class="btn btn-outline-primary btn-sm py-0 px-2 me-1" title="Edit" onclick="openEditTrx('${type}', '${r[0]}')"><i class="bi bi-pencil-square"></i></button>
+          <button class="btn btn-outline-danger btn-sm py-0 px-2" title="Hapus" onclick="confirmDeleteTrx('${type}', '${r[0]}', '${r[2]}', '${r[5]}')"><i class="bi bi-trash"></i></button>
+        </td></tr>`).join('')
+        : '<tr><td colspan="9" class="text-center text-muted py-3">Belum ada transaksi.</td></tr>';
+
+      renderPaginationControls(isIn ? 'inPagination' : 'outPagination', rows.length, currentPage, isIn ? 'goInPage' : 'goOutPage');
+    }
+
+    async function updateKodePreview() {
+      const el = document.getElementById('mKode');
+      el.value = 'Menghitung...';
+      try {
+        const res = await apiGet({ action: 'nextKode', prefix: document.getElementById('mPrefix').value });
+        el.value = res.kode || '';
+      } catch (err) {
+        el.value = '';
+      }
+    }
+    document.getElementById('modalMaster').addEventListener('show.bs.modal', updateKodePreview);
+
+    function submitMaster(e) {
+      e.preventDefault();
+      const item = {
+        action: 'addMaster',
+        prefix: document.getElementById('mPrefix').value, kode: document.getElementById('mKode').value,
+        kategori: document.getElementById('mKategori').value, nama: document.getElementById('mNama').value,
+        spesifikasi: document.getElementById('mSpek').value, uom: document.getElementById('mUom').value,
+        stokMin: document.getElementById('mMin').value, stokAwal: document.getElementById('mAwal').value,
+        user: currentUser.nama
+      };
+      Swal.fire({ title: 'Simpan Barang Baru?', text: `Tambahkan "${item.nama}" ke Master Database?`, icon: 'question', showCancelButton: true, confirmButtonColor: '#2563eb', confirmButtonText: 'Ya, Simpan', cancelButtonText: 'Batal' })
+        .then(async r => {
+          if (!r.isConfirmed) return;
+          try {
+            const res = await apiPost(item);
+            if (res.success) {
+              bootstrap.Modal.getInstance(document.getElementById('modalMaster')).hide();
+              e.target.reset();
+              await loadData();
+              Swal.fire({ icon: 'success', title: 'Berhasil!', text: res.message, timer: 1800, showConfirmButton: false });
+            } else {
+              Swal.fire({ icon: 'error', title: 'Gagal', text: res.message });
+            }
+          } catch (err) {
+            Swal.fire({ icon: 'error', title: 'Error', text: err.message });
+          }
+        });
+    }
+
+    function submitIn(e) {
+      e.preventDefault();
+      const item = findItemFromInput(document.getElementById('inKode').value);
+      if (!item) {
+        Swal.fire({ icon: 'warning', title: 'Barang tidak ditemukan', text: 'Pilih barang dari saran yang muncul sesuai Database.' });
+        return;
+      }
+      const trx = {
+        action: 'addIn',
+        tanggal: document.getElementById('inTanggal').value,
+        kode: item[0],
+        nama: item[1],
+        spesifikasi: item[2],
+        qty: document.getElementById('inQty').value,
+        uom: item[4],
+        keterangan: document.getElementById('inKet').value,
+        user: currentUser.nama
+      };
+      Swal.fire({ title: 'Simpan Barang Masuk?', html: `<b>${trx.kode}</b> — ${trx.nama}<br>Qty: <b>+${trx.qty} ${trx.uom}</b>`, icon: 'question', showCancelButton: true, confirmButtonColor: '#16a34a', confirmButtonText: 'Ya, Simpan', cancelButtonText: 'Batal' })
+        .then(async r => {
+          if (!r.isConfirmed) return;
+          try {
+            const res = await apiPost(trx);
+            if (res.success) {
+              e.target.reset();
+              document.getElementById('inTanggal').value = new Date().toISOString().split('T')[0];
+              pageIn = 1;
+              await loadData();
+              Swal.fire({ icon: 'success', title: 'Berhasil!', text: res.message, timer: 1600, showConfirmButton: false });
+            } else {
+              Swal.fire({ icon: 'error', title: 'Gagal', text: res.message });
+            }
+          } catch (err) {
+            Swal.fire({ icon: 'error', title: 'Error', text: err.message });
+          }
+        });
+    }
+
+    function submitOut(e) {
+      e.preventDefault();
+      const item = findItemFromInput(document.getElementById('outKode').value);
+      if (!item) {
+        Swal.fire({ icon: 'warning', title: 'Barang tidak ditemukan', text: 'Pilih barang dari saran yang muncul sesuai Database.' });
+        return;
+      }
+      const trx = {
+        action: 'addOut',
+        tanggal: document.getElementById('outTanggal').value,
+        kode: item[0],
+        nama: item[1],
+        spesifikasi: item[2],
+        qty: document.getElementById('outQty').value,
+        uom: item[4],
+        keterangan: document.getElementById('outKet').value,
+        user: currentUser.nama
+      };
+      Swal.fire({ title: 'Simpan Barang Keluar?', html: `<b>${trx.kode}</b> — ${trx.nama}<br>Qty: <b>-${trx.qty} ${trx.uom}</b>`, icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc2626', confirmButtonText: 'Ya, Simpan', cancelButtonText: 'Batal' })
+        .then(async r => {
+          if (!r.isConfirmed) return;
+          try {
+            const res = await apiPost(trx);
+            if (res.success) {
+              e.target.reset();
+              document.getElementById('outTanggal').value = new Date().toISOString().split('T')[0];
+              pageOut = 1;
+              await loadData();
+              Swal.fire({ icon: 'success', title: 'Berhasil!', text: res.message, timer: 1600, showConfirmButton: false });
+            } else {
+              Swal.fire({ icon: 'error', title: 'Gagal', text: res.message });
+            }
+          } catch (err) {
+            Swal.fire({ icon: 'error', title: 'Error', text: err.message });
+          }
+        });
+    }
+
+    function openEditTrx(type, id) {
+      const row = (type === 'in' ? listIn : listOut).find(r => String(r[0]) === String(id));
+      if (!row) return;
+      document.getElementById('editTrxTitle').innerText = type === 'in' ? 'Edit Barang Masuk (IN)' : 'Edit Barang Keluar (OUT)';
+      document.getElementById('editType').value = type;
+      document.getElementById('editId').value = row[0];
+      document.getElementById('editTanggal').value = row[1];
+      document.getElementById('editKode').value = `${row[2]} - ${row[3]}`;
+      document.getElementById('editSpek').value = row[4];
+      document.getElementById('editQty').value = row[5];
+      document.getElementById('editUom').value = row[6];
+      document.getElementById('editKet').value = row[7];
+      new bootstrap.Modal(document.getElementById('modalEditTrx')).show();
+    }
+
+    function submitEditTrx(e) {
+      e.preventDefault();
+      const type = document.getElementById('editType').value;
+      const item = findItemFromInput(document.getElementById('editKode').value);
+      if (!item) {
+        Swal.fire({ icon: 'warning', title: 'Barang tidak ditemukan', text: 'Pilih barang dari saran yang muncul sesuai Database.' });
+        return;
+      }
+      const trx = {
+        action: type === 'in' ? 'updateIn' : 'updateOut',
+        id: document.getElementById('editId').value,
+        tanggal: document.getElementById('editTanggal').value,
+        kode: item[0],
+        nama: item[1],
+        spesifikasi: item[2],
+        qty: document.getElementById('editQty').value,
+        uom: item[4],
+        keterangan: document.getElementById('editKet').value,
+        user: currentUser.nama
+      };
+      Swal.fire({ title: 'Simpan Perubahan?', text: 'Stok di Master Data akan otomatis disinkronkan ulang.', icon: 'question', showCancelButton: true, confirmButtonColor: '#2563eb', confirmButtonText: 'Ya, Perbarui', cancelButtonText: 'Batal' })
+        .then(async r => {
+          if (!r.isConfirmed) return;
+          try {
+            const res = await apiPost(trx);
+            bootstrap.Modal.getInstance(document.getElementById('modalEditTrx')).hide();
+            if (res.success) {
+              await loadData();
+              Swal.fire({ icon: 'success', title: 'Diperbarui!', text: res.message, timer: 1600, showConfirmButton: false });
+            } else {
+              Swal.fire({ icon: 'error', title: 'Gagal', text: res.message });
+            }
+          } catch (err) {
+            Swal.fire({ icon: 'error', title: 'Error', text: err.message });
+          }
+        });
+    }
+
+    function confirmDeleteTrx(type, id, kode, qty) {
+      Swal.fire({ title: 'Hapus Transaksi Ini?', html: `Data <b>${type.toUpperCase()}</b> untuk <b>${kode}</b> (Qty: ${qty}) akan dihapus permanen.<br>Stok Master akan otomatis dihitung ulang.`, icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc2626', cancelButtonColor: '#64748b', confirmButtonText: 'Ya, Hapus!', cancelButtonText: 'Batal' })
+        .then(async r => {
+          if (!r.isConfirmed) return;
+          try {
+            const res = await apiPost({
+              action: type === 'in' ? 'deleteIn' : 'deleteOut',
+              id,
+              user: currentUser.nama
+            });
+            if (res.success) {
+              await loadData();
+              Swal.fire({ icon: 'success', title: 'Terhapus!', text: res.message, timer: 1600, showConfirmButton: false });
+            } else {
+              Swal.fire({ icon: 'error', title: 'Gagal', text: res.message });
+            }
+          } catch (err) {
+            Swal.fire({ icon: 'error', title: 'Error', text: err.message });
+          }
+        });
+    }
+  </script>
+</body>
+</html>
+
