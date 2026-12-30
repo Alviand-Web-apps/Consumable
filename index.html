@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Rekap Consumable Hatchery APE</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
@@ -890,6 +890,20 @@
       if (s) { s.style.setProperty('--x', e.clientX + 'px'); s.style.setProperty('--y', e.clientY + 'px'); }
     });
 
+    function esc(v) {
+      return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    // Tanggal lokal (toISOString memakai UTC: sebelum jam 07.00 WIB jadi kemarin)
+    function hariIni() {
+      const d = new Date();
+      return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().split('T')[0];
+    }
+
+    function loading() {
+      Swal.fire({ title: 'Menyimpan...', allowOutsideClick: false, allowEscapeKey: false, didOpen: () => Swal.showLoading() });
+    }
+
     function statusBadge(st) {
       const s = String(st || '-').trim().toUpperCase();
       if (s === 'URGENT' || s === 'ORDER' || s === 'CUKUP') {
@@ -947,7 +961,7 @@
           document.getElementById('loginSection').classList.add('hidden');
           document.getElementById('appSection').classList.remove('hidden');
           document.getElementById('userInfo').innerText = `${currentUser.nama} (${currentUser.role.toUpperCase()})`;
-          const today = new Date().toISOString().split('T')[0];
+          const today = hariIni();
           document.getElementById('inTanggal').value = today;
           document.getElementById('outTanggal').value = today;
           const isAdmin = currentUser.role === 'admin';
@@ -1003,7 +1017,7 @@
         renderMaster(masterList);
         renderDropdowns(masterList);
         const uomEl = document.getElementById('mUom');
-        if (uomEl) uomEl.innerHTML = '<option value="">-- Pilih UOM --</option>' + (data.uomList || []).map(u => `<option value="${u}">${u}</option>`).join('');
+        if (uomEl) uomEl.innerHTML = '<option value="">-- Pilih UOM --</option>' + (data.uomList || []).map(u => `<option value="${esc(u)}">${esc(u)}</option>`).join('');
         renderHistory('tbodyIn', listIn, 'in');
         renderHistory('tbodyOut', listOut, 'out');
       } catch (err) {
@@ -1063,7 +1077,7 @@
       document.getElementById('categoryBarsContainer').innerHTML = sortedCats.map(([name, count], idx) => `
         <div>
           <div class="d-flex justify-content-between align-items-center small mb-1">
-            <span class="fw-semibold text-dark">${name}</span>
+            <span class="fw-semibold text-dark">${esc(name)}</span>
             <span class="badge rounded-2 px-2 py-1" style="background:${barColors[idx % barColors.length]};color:#fff;">${count} item</span>
           </div>
           <div class="cat-bar-track">
@@ -1073,7 +1087,7 @@
 
       const chips = [['ALL', `Semua (${total})`], ...sortedCats.map(([k, v]) => [k, `${k} (${v})`])];
       document.getElementById('dashCategoryChips').innerHTML = chips.map(([val, lbl]) => `
-        <button type="button" class="chip-btn ${currentCatFilter === val ? 'active' : ''}" onclick="setCatFilter('${val.replace(/'/g, "\\'")}')">${lbl}</button>`).join('');
+        <button type="button" class="chip-btn ${currentCatFilter === val ? 'active' : ''}" onclick="setCatFilter('${val.replace(/'/g, "\\'")}')">${esc(lbl)}</button>`).join('');
 
       renderDashboardTable();
     }
@@ -1118,7 +1132,7 @@
       }
       const q = (document.getElementById('dashSearch')?.value || '').toLowerCase().trim();
       if (q) {
-        filtered = filtered.filter(r => `${r[0]} ${r[1]} ${r[2]} ${r[3]}`.toLowerCase().includes(q));
+        filtered = filtered.filter(r => `${esc(r[0])} ${esc(r[1])} ${esc(r[2])} ${esc(r[3])}`.toLowerCase().includes(q));
       }
 
       const totalPages = Math.max(1, Math.ceil(filtered.length / DASH_PAGE_SIZE));
@@ -1129,11 +1143,11 @@
       document.getElementById('dashFilterLabel').innerText = `${label} (${filtered.length})`;
       document.getElementById('tbodyDashboard').innerHTML = paged.length ? paged.map(r => `
         <tr>
-          <td>${r[1]}</td>
-          <td>${r[2]}</td>
-          <td class="text-end">${r[5]}</td>
-          <td class="text-end fw-bold">${r[9]}</td>
-          <td>${r[4]}</td>
+          <td>${esc(r[1])}</td>
+          <td>${esc(r[2])}</td>
+          <td class="text-end">${esc(r[5])}</td>
+          <td class="text-end fw-bold">${esc(r[9])}</td>
+          <td>${esc(r[4])}</td>
           <td>${statusBadge(r[10])}</td>
         </tr>`).join('')
         : '<tr><td colspan="6" class="text-center text-muted py-3">Tidak ada barang yang cocok.</td></tr>';
@@ -1156,10 +1170,10 @@
 
       document.getElementById('masterCount').innerText = `${rows.length} Item`;
       document.getElementById('tbodyMaster').innerHTML = paged.length ? paged.map(r => `
-        <tr class="reveal-row"><td class="fw-semibold">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td>
-        <td class="text-end">${r[5]}</td><td class="text-end">${r[6]}</td>
-        <td class="text-end text-success">${r[7]}</td><td class="text-end text-danger">${r[8]}</td>
-        <td class="text-end fw-bold">${r[9]}</td><td>${statusBadge(r[10])}</td></tr>`).join('')
+        <tr class="reveal-row"><td class="fw-semibold">${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td>
+        <td class="text-end">${esc(r[5])}</td><td class="text-end">${esc(r[6])}</td>
+        <td class="text-end text-success">${esc(r[7])}</td><td class="text-end text-danger">${esc(r[8])}</td>
+        <td class="text-end fw-bold">${esc(r[9])}</td><td>${statusBadge(r[10])}</td></tr>`).join('')
         : '<tr><td colspan="11" class="text-center text-muted py-3">Belum ada data barang.</td></tr>';
 
       renderPaginationControls('masterPagination', rows.length, pageMaster, 'goMasterPage');
@@ -1181,7 +1195,7 @@
       const dl = document.getElementById('masterDatalist');
       if (!dl) return;
       dl.innerHTML = rows.map(r =>
-        `<option value="${r[0]} - ${r[1]}">Stok: ${r[9]} ${r[4]}</option>`
+        `<option value="${esc(r[0])} - ${esc(r[1])}">Stok: ${esc(r[9])} ${esc(r[4])}</option>`
       ).join('');
     }
 
@@ -1217,11 +1231,11 @@
 
       const paged = rows.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
       document.getElementById(targetId).innerHTML = paged.length ? paged.map(r => `
-        <tr><td class="text-nowrap">${r[1]}</td><td class="fw-semibold text-nowrap">${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td>
-        <td class="text-end fw-semibold">${r[5]}</td><td>${r[6]}</td><td>${r[7]}</td><td>${r[8]}</td>
+        <tr><td class="text-nowrap">${esc(r[1])}</td><td class="fw-semibold text-nowrap">${esc(r[2])}</td><td>${esc(r[3])}</td><td>${esc(r[4])}</td>
+        <td class="text-end fw-semibold">${esc(r[5])}</td><td>${esc(r[6])}</td><td>${esc(r[7])}</td><td>${esc(r[8])}</td>
         <td class="text-center text-nowrap">
-          <button class="btn btn-outline-primary btn-sm py-0 px-2 me-1" title="Edit" onclick="openEditTrx('${type}', '${r[0]}')"><i class="bi bi-pencil-square"></i></button>
-          <button class="btn btn-outline-danger btn-sm py-0 px-2" title="Hapus" onclick="confirmDeleteTrx('${type}', '${r[0]}', '${r[2]}', '${r[5]}')"><i class="bi bi-trash"></i></button>
+          <button class="btn btn-outline-primary btn-sm py-0 px-2 me-1" title="Edit" onclick="openEditTrx('${type}', '${esc(r[0])}')"><i class="bi bi-pencil-square"></i></button>
+          <button class="btn btn-outline-danger btn-sm py-0 px-2" title="Hapus" onclick="confirmDeleteTrx('${type}', '${esc(r[0])}', '${esc(r[2])}', '${esc(r[5])}')"><i class="bi bi-trash"></i></button>
         </td></tr>`).join('')
         : '<tr><td colspan="9" class="text-center text-muted py-3">Belum ada transaksi.</td></tr>';
 
@@ -1254,6 +1268,7 @@
         .then(async r => {
           if (!r.isConfirmed) return;
           try {
+            loading();
             const res = await apiPost(item);
             if (res.success) {
               bootstrap.Modal.getInstance(document.getElementById('modalMaster')).hide();
@@ -1287,14 +1302,15 @@
         keterangan: document.getElementById('inKet').value,
         user: currentUser.nama
       };
-      Swal.fire({ title: 'Simpan Barang Masuk?', html: `<b>${trx.kode}</b> — ${trx.nama}<br>Qty: <b>+${trx.qty} ${trx.uom}</b>`, icon: 'question', showCancelButton: true, confirmButtonColor: '#16a34a', confirmButtonText: 'Ya, Simpan', cancelButtonText: 'Batal' })
+      Swal.fire({ title: 'Simpan Barang Masuk?', html: `<b>${trx.kode}</b> — ${esc(trx.nama)}<br>Qty: <b>+${trx.qty} ${trx.uom}</b>`, icon: 'question', showCancelButton: true, confirmButtonColor: '#16a34a', confirmButtonText: 'Ya, Simpan', cancelButtonText: 'Batal' })
         .then(async r => {
           if (!r.isConfirmed) return;
           try {
+            loading();
             const res = await apiPost(trx);
             if (res.success) {
               e.target.reset();
-              document.getElementById('inTanggal').value = new Date().toISOString().split('T')[0];
+              document.getElementById('inTanggal').value = hariIni();
               pageIn = 1;
               await loadData();
               Swal.fire({ icon: 'success', title: 'Berhasil!', text: res.message, timer: 1600, showConfirmButton: false });
@@ -1325,14 +1341,15 @@
         keterangan: document.getElementById('outKet').value,
         user: currentUser.nama
       };
-      Swal.fire({ title: 'Simpan Barang Keluar?', html: `<b>${trx.kode}</b> — ${trx.nama}<br>Qty: <b>-${trx.qty} ${trx.uom}</b>`, icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc2626', confirmButtonText: 'Ya, Simpan', cancelButtonText: 'Batal' })
+      Swal.fire({ title: 'Simpan Barang Keluar?', html: `<b>${trx.kode}</b> — ${esc(trx.nama)}<br>Qty: <b>-${trx.qty} ${trx.uom}</b>`, icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc2626', confirmButtonText: 'Ya, Simpan', cancelButtonText: 'Batal' })
         .then(async r => {
           if (!r.isConfirmed) return;
           try {
+            loading();
             const res = await apiPost(trx);
             if (res.success) {
               e.target.reset();
-              document.getElementById('outTanggal').value = new Date().toISOString().split('T')[0];
+              document.getElementById('outTanggal').value = hariIni();
               pageOut = 1;
               await loadData();
               Swal.fire({ icon: 'success', title: 'Berhasil!', text: res.message, timer: 1600, showConfirmButton: false });
@@ -1357,7 +1374,7 @@
       document.getElementById('editQty').value = row[5];
       document.getElementById('editUom').value = row[6];
       document.getElementById('editKet').value = row[7];
-      new bootstrap.Modal(document.getElementById('modalEditTrx')).show();
+      bootstrap.Modal.getOrCreateInstance(document.getElementById('modalEditTrx')).show();
     }
 
     function submitEditTrx(e) {
@@ -1384,9 +1401,10 @@
         .then(async r => {
           if (!r.isConfirmed) return;
           try {
+            loading();
             const res = await apiPost(trx);
-            bootstrap.Modal.getInstance(document.getElementById('modalEditTrx')).hide();
             if (res.success) {
+              bootstrap.Modal.getInstance(document.getElementById('modalEditTrx')).hide();
               await loadData();
               Swal.fire({ icon: 'success', title: 'Diperbarui!', text: res.message, timer: 1600, showConfirmButton: false });
             } else {
@@ -1403,6 +1421,7 @@
         .then(async r => {
           if (!r.isConfirmed) return;
           try {
+            loading();
             const res = await apiPost({
               action: type === 'in' ? 'deleteIn' : 'deleteOut',
               id,
